@@ -29,7 +29,7 @@ open class MultiMachineFluidHandler<T : BlockEntityMultiMachine<T>>(tile: T) : M
         )
     }
 
-    protected open fun compareInputHatches(a: MachineFluidHandler<*>?, b: MachineFluidHandler<*>?): Int {
+    protected open fun compareInputHatches(a: MachineFluidHandler<*>, b: MachineFluidHandler<*>): Int {
         return 0
     }
 
@@ -57,7 +57,7 @@ open class MultiMachineFluidHandler<T : BlockEntityMultiMachine<T>>(tile: T) : M
         )
     }
 
-    protected open fun compareOutputHatches(a: MachineFluidHandler<*>?, b: MachineFluidHandler<*>?): Int {
+    protected open fun compareOutputHatches(a: MachineFluidHandler<*>, b: MachineFluidHandler<*>): Int {
         return 0
     }
 
