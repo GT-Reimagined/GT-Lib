@@ -1,30 +1,26 @@
 package org.gtreimagined.gtlib.capability.machine
 
-import net.minecraftforge.fluids.capability.templates.FluidTank
 import org.gtreimagined.gtlib.blockentity.multi.BlockEntityMultiMachine
-import org.gtreimagined.gtlib.capability.IComponentHandler
 import org.gtreimagined.gtlib.capability.fluid.FluidTanks
 import java.util.*
-import java.util.stream.Collectors
 import java.util.stream.Stream
-import kotlin.collections.flatMap
 
 open class MultiMachineFluidHandler<T : BlockEntityMultiMachine<T>>(tile: T) : MachineFluidHandler<T>(tile) {
-    var inputs: List<MachineFluidHandler<*>> = listOf()
-    var outputs: List<MachineFluidHandler<*>> = listOf()
+    var inputHatches: List<MachineFluidHandler<*>> = listOf()
+    var outputHatches: List<MachineFluidHandler<*>> = listOf()
 
     init {
         tanks.clear()
     }
 
     protected fun cacheInputs() {
-        inputs = tile.getComponentsByHandlerId(inputComponentString()).stream()
+        inputHatches = tile.getComponentsByHandlerId(inputComponentString()).stream()
             .map { it.getFluidHandler() }
             .map { it.get() }
             .sorted { a, b -> this.compareInputHatches(a, b) }
             .toList()
         tanks[FluidTankType.INPUT] = FluidTanks(
-            inputs.stream()
+            inputHatches.stream()
                 .filter { it.inputTanks != null }
                 .flatMap {
                     val inputTanks = it.inputTanks ?: return@flatMap Stream.empty()
@@ -46,13 +42,13 @@ open class MultiMachineFluidHandler<T : BlockEntityMultiMachine<T>>(tile: T) : M
     }
 
     protected fun cacheOutputs() {
-        outputs = tile.getComponentsByHandlerId(outputComponentString()).stream()
+        outputHatches = tile.getComponentsByHandlerId(outputComponentString()).stream()
             .map { it.getFluidHandler() }
             .map { it.get() }
             .sorted { a, b -> this.compareOutputHatches(a, b) }
             .toList()
         tanks[FluidTankType.OUTPUT] = FluidTanks(
-            outputs.stream()
+            outputHatches.stream()
                 .filter { it.outputTanks != null }
                 .flatMap {
                     val outputTanks = it.outputTanks ?: return@flatMap Stream.empty()
@@ -67,8 +63,8 @@ open class MultiMachineFluidHandler<T : BlockEntityMultiMachine<T>>(tile: T) : M
 
     open fun invalidate() {
         tanks.clear()
-        inputs = listOf()
-        outputs = listOf()
+        inputHatches = listOf()
+        outputHatches = listOf()
     }
 
     open fun onStructureBuild() {
