@@ -1,57 +1,78 @@
-package org.gtreimagined.gtlib.capability.machine;
+package org.gtreimagined.gtlib.capability.machine
 
-import org.gtreimagined.gtlib.blockentity.multi.BlockEntityMultiMachine;
-import org.gtreimagined.gtlib.capability.IComponentHandler;
-import org.gtreimagined.gtlib.capability.fluid.FluidTanks;
+import net.minecraftforge.fluids.capability.templates.FluidTank
+import org.gtreimagined.gtlib.blockentity.multi.BlockEntityMultiMachine
+import org.gtreimagined.gtlib.capability.IComponentHandler
+import org.gtreimagined.gtlib.capability.fluid.FluidTanks
+import java.util.*
+import java.util.stream.Collectors
+import java.util.stream.Stream
+import kotlin.collections.flatMap
 
-import java.util.Arrays;
-import java.util.Optional;
-import java.util.stream.Collectors;
+open class MultiMachineFluidHandler<T : BlockEntityMultiMachine<T>>(tile: T) : MachineFluidHandler<T>(tile) {
+    var inputs: List<MachineFluidHandler<*>> = listOf()
+    var outputs: List<MachineFluidHandler<*>> = listOf()
 
-public class MultiMachineFluidHandler<T extends BlockEntityMultiMachine<T>> extends MachineFluidHandler<T> {
-
-    MachineFluidHandler<?>[] inputs = new MachineFluidHandler[0];
-    MachineFluidHandler<?>[] outputs = new MachineFluidHandler[0];
-
-    public MultiMachineFluidHandler(T tile) {
-        super(tile);
-        tanks.clear();
+    init {
+        tanks.clear()
     }
 
-    protected void cacheInputs() {
-        inputs = tile.getComponentsByHandlerId(inputComponentString()).stream().map(IComponentHandler::getFluidHandler).map(Optional::get).sorted(this::compareInputHatches).toArray(MachineFluidHandler<?>[]::new);//this::allocateExtraSize);
-        tanks.put(FluidTankType.INPUT, new FluidTanks(Arrays.stream(inputs).filter(t -> t.getInputTanks() != null).flatMap(t -> Arrays.stream(t.getInputTanks().getBackingTanks())).collect(Collectors.toList())));
+    protected fun cacheInputs() {
+        inputs = tile.getComponentsByHandlerId(inputComponentString()).stream()
+            .map { it.getFluidHandler() }
+            .map { it.get() }
+            .sorted { a, b -> this.compareInputHatches(a, b) }
+            .toList()
+        tanks[FluidTankType.INPUT] = FluidTanks(
+            inputs.stream()
+                .filter { it.inputTanks != null }
+                .flatMap {
+                    val inputTanks = it.inputTanks ?: return@flatMap Stream.empty()
+                    Arrays.stream(inputTanks.backingTanks)
+                }.toList()
+        )
     }
 
-    protected int compareInputHatches(MachineFluidHandler<?> a, MachineFluidHandler<?> b) {
-        return 0;
+    protected open fun compareInputHatches(a: MachineFluidHandler<*>?, b: MachineFluidHandler<*>?): Int {
+        return 0
     }
 
-    protected String inputComponentString(){
-        return "fluid_input";
+    protected open fun inputComponentString(): String {
+        return "fluid_input"
     }
 
-    protected String outputComponentString(){
-        return "fluid_output";
+    protected open fun outputComponentString(): String {
+        return "fluid_output"
     }
 
-    protected void cacheOutputs() {
-        outputs = tile.getComponentsByHandlerId(outputComponentString()).stream().map(IComponentHandler::getFluidHandler).map(Optional::get).sorted(this::compareOutputHatches).toArray(MachineFluidHandler<?>[]::new);//this::allocateExtraSize);
-        tanks.put(FluidTankType.OUTPUT, new FluidTanks(Arrays.stream(outputs).filter(t -> t.getOutputTanks() != null).flatMap(t -> Arrays.stream(t.getOutputTanks().getBackingTanks())).collect(Collectors.toList())));
+    protected fun cacheOutputs() {
+        outputs = tile.getComponentsByHandlerId(outputComponentString()).stream()
+            .map { it.getFluidHandler() }
+            .map { it.get() }
+            .sorted { a, b -> this.compareOutputHatches(a, b) }
+            .toList()
+        tanks[FluidTankType.OUTPUT] = FluidTanks(
+            outputs.stream()
+                .filter { it.outputTanks != null }
+                .flatMap {
+                    val outputTanks = it.outputTanks ?: return@flatMap Stream.empty()
+                    Arrays.stream(outputTanks.backingTanks)
+                }.toList()
+        )
     }
 
-    protected int compareOutputHatches(MachineFluidHandler<?> a, MachineFluidHandler<?> b) {
-        return 0;
+    protected open fun compareOutputHatches(a: MachineFluidHandler<*>?, b: MachineFluidHandler<*>?): Int {
+        return 0
     }
 
-    public void invalidate() {
-        tanks.clear();
-        inputs = new MachineFluidHandler[0];
-        outputs = new MachineFluidHandler[0];
+    open fun invalidate() {
+        tanks.clear()
+        inputs = listOf()
+        outputs = listOf()
     }
 
-    public void onStructureBuild() {
-        cacheInputs();
-        cacheOutputs();
+    open fun onStructureBuild() {
+        cacheInputs()
+        cacheOutputs()
     }
 }
