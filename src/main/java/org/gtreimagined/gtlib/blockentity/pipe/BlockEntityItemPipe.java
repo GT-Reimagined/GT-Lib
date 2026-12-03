@@ -265,6 +265,7 @@ public class BlockEntityItemPipe<T extends ItemPipe<T>> extends BlockEntityPipe<
     }
 
     private void addTicker(){
+        if (!isServerSide()) return;
         if (!TileTicker.SERVER_TICK_PR2.contains(this)) {
             TileTicker.SERVER_TICK_PR2.add(this);
         }

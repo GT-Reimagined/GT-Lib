@@ -22,7 +22,7 @@ public class TileTicker {
             }
             for (int i = 0; i < SERVER_TICK_PRE.size(); i++) {
                 IPreTickTile tTileEntity = SERVER_TICK_PRE.get(i);
-                if (tTileEntity == null || tTileEntity.getBlockEntity().isRemoved()) {
+                if (tTileEntity == null || tTileEntity.getBlockEntity().isRemoved() || (tTileEntity.getBlockEntity().getLevel() != null && tTileEntity.getBlockEntity().getLevel().isClientSide())) {
                     SERVER_TICK_PRE.remove(i--);
                     if (tTileEntity != null){
                         tTileEntity.onUnregisterPre();
@@ -39,7 +39,7 @@ public class TileTicker {
             }
             for (int i = 0; i < SERVER_TICK_PR2.size(); i++) {
                 IPreTickTile tTileEntity = SERVER_TICK_PR2.get(i);
-                if (tTileEntity == null || tTileEntity.getBlockEntity().isRemoved()) {
+                if (tTileEntity == null || tTileEntity.getBlockEntity().isRemoved() || (tTileEntity.getBlockEntity().getLevel() != null && tTileEntity.getBlockEntity().getLevel().isClientSide())) {
                     SERVER_TICK_PR2.remove(i--);
                     if (tTileEntity != null){
                         tTileEntity.onUnregisterPre();
