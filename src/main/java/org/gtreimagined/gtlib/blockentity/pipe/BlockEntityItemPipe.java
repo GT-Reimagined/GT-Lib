@@ -1,6 +1,8 @@
 package org.gtreimagined.gtlib.blockentity.pipe;
 
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.fml.loading.FMLEnvironment;
+import org.gtreimagined.gtlib.GTAPI;
 import org.gtreimagined.gtlib.blockentity.IPreTickTile;
 import org.gtreimagined.gtlib.capability.Dispatch;
 import org.gtreimagined.gtlib.capability.item.ROCombinedInvWrapper;
@@ -265,7 +267,8 @@ public class BlockEntityItemPipe<T extends ItemPipe<T>> extends BlockEntityPipe<
     }
 
     private void addTicker(){
-        if (!isServerSide()) return;
+        if (this.level != null && !isServerSide()) return;
+        if (this.level == null && GTAPI.isClientSide() && GTAPI.isClientThread()) return;
         if (!TileTicker.SERVER_TICK_PR2.contains(this)) {
             TileTicker.SERVER_TICK_PR2.add(this);
         }
