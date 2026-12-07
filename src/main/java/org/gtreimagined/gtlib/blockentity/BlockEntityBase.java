@@ -53,8 +53,8 @@ public abstract class BlockEntityBase<T extends BlockEntityBase<T>> extends Bloc
     protected BlockEntity findBlockEntity(Direction side) {
         BlockEntity entity;
         entity = level.getBlockEntity(this.getBlockPos().relative(side));
-        if (entity instanceof IExtendingBlockEntity extendingBlockEntity && !(this instanceof IExtendingBlockEntity)) {
-            entity = extendingBlockEntity.getExtendedBlockEntity(side);
+        if (entity instanceof IBridgeBlockEntity extendingBlockEntity && !(this instanceof IBridgeBlockEntity)) {
+            entity = extendingBlockEntity.getBridgedBlockEntity(side);
         }
         return entity;
     }
