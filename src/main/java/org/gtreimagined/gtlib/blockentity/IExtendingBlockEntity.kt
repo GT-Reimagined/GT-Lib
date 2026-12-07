@@ -1,8 +1,8 @@
-package org.gtreimagined.gtlib.blockentity;
+package org.gtreimagined.gtlib.blockentity
 
-import net.minecraft.core.Direction;
-import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.core.Direction
+import net.minecraft.world.level.block.entity.BlockEntity
 
-public interface IExtendingBlockEntity {
-    BlockEntity getExtendedBlockEntity(Direction side);
+interface IExtendingBlockEntity {
+    fun getExtendedBlockEntity(side: Direction): BlockEntity?
 }
