@@ -57,11 +57,11 @@ abstract class BlockEntityBase<T : BlockEntityBase<T>>(type: BlockEntityType<*>,
         if (entity is IBridgeBlockEntity && this !is IBridgeBlockEntity && this !is IExtendingBlockEntity) {
             entity = entity.getBridgedBlockEntity(side)
         }
-        if (entity is IExtendingBlockEntity && this !is IExtendingBlockEntity && this !is IBridgeBlockEntity){
+        /*if (entity is IExtendingBlockEntity && this !is IExtendingBlockEntity && this !is IBridgeBlockEntity){
             val bePair = entity.getExtendedBlockEntity(side)
             entity = bePair.second()
             entitySide = bePair.first()
-        }
+        }*/
         if (entity == null) return BlockEntityDelegator.NO_TILE
         return BlockEntityDelegator(entity, entitySide)
     }
