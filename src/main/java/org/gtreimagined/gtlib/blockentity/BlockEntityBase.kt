@@ -1,143 +1,128 @@
-package org.gtreimagined.gtlib.blockentity;
+package org.gtreimagined.gtlib.blockentity
 
-import com.google.common.cache.Cache;
-import com.google.common.cache.CacheBuilder;
-import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import org.gtreimagined.gtlib.GTLib;
-import org.gtreimagined.gtlib.capability.Dispatch;
-import org.gtreimagined.gtlib.util.Utils;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.Connection;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.minecraft.world.level.block.state.BlockState;
-import org.jetbrains.annotations.Nullable;
+import com.google.common.cache.Cache
+import com.google.common.cache.CacheBuilder
+import it.unimi.dsi.fastutil.objects.ObjectArrayList
+import net.minecraft.core.BlockPos
+import net.minecraft.core.Direction
+import net.minecraft.network.Connection
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
+import net.minecraft.world.level.block.entity.BlockEntity
+import net.minecraft.world.level.block.entity.BlockEntityType
+import net.minecraft.world.level.block.state.BlockState
+import org.gtreimagined.gtlib.GTAPI
+import org.gtreimagined.gtlib.GTLib
+import org.gtreimagined.gtlib.capability.Dispatch
+import org.gtreimagined.gtlib.util.getOffsetFacing
+import org.gtreimagined.gtlib.util.markTileForNBTSync
+import org.gtreimagined.gtlib.util.markTileForRenderUpdate
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.TimeUnit
 
-import java.util.List;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
+abstract class BlockEntityBase<T : BlockEntityBase<T>>(type: BlockEntityType<*>, pos: BlockPos, state: BlockState) :
+    BlockEntity(type, pos, state) {
+    @JvmField
+    protected val dispatch: Dispatch = Dispatch()
+    protected val blockEntityCache: Cache<Direction, BlockEntity> =
+        CacheBuilder.newBuilder().expireAfterAccess(5, TimeUnit.MINUTES).build()
 
-public abstract class BlockEntityBase<T extends BlockEntityBase<T>> extends BlockEntity {
-
-    protected final Dispatch dispatch;
-    protected final Cache<Direction, BlockEntity> blockEntityCache = CacheBuilder.newBuilder().expireAfterAccess(5, TimeUnit.MINUTES).build();
-
-    public BlockEntityBase(BlockEntityType<?> type, BlockPos pos, BlockState state) {
-        super(type, pos, state);
-        dispatch = new Dispatch();
-    }
-
-    public BlockEntity getCachedBlockEntity(Direction side){
-        if (level == null) return null;
+    fun getCachedBlockEntity(side: Direction): BlockEntity? {
+        if (level == null) return null
         try {
-            BlockEntity entity;
-            if (!blockEntityCache.asMap().containsKey(side)){
-                entity = findBlockEntity(side);
-                if (entity == null) return null;
+            val entity: BlockEntity?
+            if (!blockEntityCache.asMap().containsKey(side)) {
+                entity = findBlockEntity(side)
+                if (entity == null) return null
             } else {
-                entity = null;
+                entity = null
             }
-            BlockEntity finalEntity = entity;
-            BlockEntity cached = blockEntityCache.get(side, () -> finalEntity);
-            if (cached.isRemoved()) blockEntityCache.invalidate(side);
-            return !cached.isRemoved() ? cached : getCachedBlockEntity(side);
-        } catch (ExecutionException e) {
-            GTLib.LOGGER.error(e);
-            return null;
+            val cached = blockEntityCache.get(side) { entity }
+            if (cached.isRemoved) blockEntityCache.invalidate(side)
+            return if (!cached.isRemoved) cached else getCachedBlockEntity(side)
+        } catch (e: ExecutionException) {
+            GTLib.LOGGER.error(e)
+            return null
         }
     }
 
-    protected BlockEntity findBlockEntity(Direction side) {
-        BlockEntity entity;
-        entity = level.getBlockEntity(this.getBlockPos().relative(side));
-        if (entity instanceof IBridgeBlockEntity extendingBlockEntity && !(this instanceof IBridgeBlockEntity)) {
-            entity = extendingBlockEntity.getBridgedBlockEntity(side);
+    protected open fun findBlockEntity(side: Direction): BlockEntity? {
+        var entity: BlockEntity?
+        entity = level!!.getBlockEntity(this.blockPos.relative(side))
+        if (entity is IBridgeBlockEntity && this !is IBridgeBlockEntity) {
+            entity = entity.getBridgedBlockEntity(side)
         }
-        return entity;
+        return entity
     }
 
-    public void onBlockUpdate(BlockPos neighbor) {
-        Direction facing = Utils.getOffsetFacing(this.getBlockPos(), neighbor);
+    open fun onBlockUpdate(neighbor: BlockPos) {
+        val facing = getOffsetFacing(this.blockPos, neighbor)
         if (facing != null) {
-            blockEntityCache.invalidate(facing);
+            blockEntityCache.invalidate(facing)
         }
     }
 
-    @Override
-    public void setRemoved() {
-        super.setRemoved();
-        onRemove();
+    override fun setRemoved() {
+        super.setRemoved()
+        onRemove()
     }
 
-    @Override
-    public void onLoad() {
-        super.onLoad();
+    open fun onRemove() {
     }
 
-    public void onRemove() {
-    }
+    val isClientSide: Boolean
+        get() {
+            val level = this.level ?: return GTAPI.isClientSide && GTAPI.isClientThread
+            return level.isClientSide
+        }
 
-    public boolean isClientSide() {
-        return level.isClientSide;
-    }
-
-    public boolean isServerSide() {
-        return !level.isClientSide;
-    }
+    val isServerSide: Boolean
+        get() {
+            val level = this.level ?: return !GTAPI.isClientSide || GTAPI.isClientThread
+            return !level.isClientSide
+        }
 
 
     //TODO pass constant StringBuilder
-    public List<String> getInfo(boolean simple) {
-        List<String> info = new ObjectArrayList<>();
-        if (!simple) info.add("Tile: " + getClass().getSimpleName());
-        return info;
+    open fun getInfo(simple: Boolean): MutableList<String> {
+        val info: MutableList<String> = ObjectArrayList()
+        if (!simple) info.add("Tile: " + javaClass.getSimpleName())
+        return info
     }
 
-    public void sidedSync(boolean renderUpdate) {
-        if (this.remove) return;
-        if (this.getLevel() == null) return;
-        if (!this.getLevel().isClientSide) {
-            this.setChanged();
-            Utils.markTileForNBTSync(this);
+    fun sidedSync(renderUpdate: Boolean) {
+        if (this.remove) return
+        val level = this.level ?: return
+        if (!level.isClientSide) {
+            this.setChanged()
+            markTileForNBTSync(this)
         } else if (renderUpdate) {
-            Utils.markTileForRenderUpdate(this);
+            markTileForRenderUpdate(this)
         }
     }
 
-    @Nullable
-    @Override
-    public ClientboundBlockEntityDataPacket getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
+    override fun getUpdatePacket(): ClientboundBlockEntityDataPacket {
+        return ClientboundBlockEntityDataPacket.create(this)
     }
 
-    @Override
-    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
-        CompoundTag compoundtag = pkt.getTag();
+    override fun onDataPacket(net: Connection, pkt: ClientboundBlockEntityDataPacket) {
+        val compoundtag = pkt.tag
         if (compoundtag != null) {
-            load(compoundtag);
+            load(compoundtag)
         }
         //handleUpdateTag(pkt.getTag());
-        sidedSync(true);
+        sidedSync(true)
     }
 
-    public static class BlockEntityGetter<T extends BlockEntity, U> implements BlockEntityType.BlockEntitySupplier<T> {
-
-        private final U value;
-        private final BlockEntitySupplier<T, U> supplier;
-        public BlockEntityGetter(BlockEntitySupplier<T, U> supp, U value) {
-            this.value = value;
-            this.supplier = supp;
-        }
-        @Override
-        public T create(BlockPos p_155268_, BlockState p_155269_) {
-            return this.supplier.create(value, p_155268_, p_155269_);
+    class BlockEntityGetter<T : BlockEntity, U>(
+        private val supplier: BlockEntitySupplier<T, U>,
+        private val value: U
+    ) : BlockEntityType.BlockEntitySupplier<T> {
+        override fun create(pos: BlockPos, state: BlockState): T {
+            return this.supplier.create(value, pos, state)
         }
     }
 
-    public interface BlockEntitySupplier<T extends BlockEntity,U> {
-        T create(U obj, BlockPos pos, BlockState state);
+    interface BlockEntitySupplier<T : BlockEntity, U> {
+        fun create(obj: U, pos: BlockPos, state: BlockState): T
     }
 }
