@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.network.Connection
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
+import net.minecraft.world.level.Level
 import net.minecraft.world.level.block.entity.BlockEntity
 import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
@@ -23,35 +24,46 @@ abstract class BlockEntityBase<T : BlockEntityBase<T>>(type: BlockEntityType<*>,
     BlockEntity(type, pos, state) {
     @JvmField
     protected val dispatch: Dispatch = Dispatch()
-    protected val blockEntityCache: Cache<Direction, BlockEntity> =
+    protected val blockEntityCache: Cache<Direction, BlockEntityDelegator> =
         CacheBuilder.newBuilder().expireAfterAccess(5, TimeUnit.MINUTES).build()
 
     fun getCachedBlockEntity(side: Direction): BlockEntity? {
-        if (level == null) return null
+        return getCachedBlockEntityDelegator(side).blockEntity
+    }
+
+    fun getCachedBlockEntityDelegator(side: Direction): BlockEntityDelegator{
+        val level = level ?: return BlockEntityDelegator.NO_TILE
         try {
-            val entity: BlockEntity?
-            if (!blockEntityCache.asMap().containsKey(side)) {
-                entity = findBlockEntity(side)
-                if (entity == null) return null
+            val entityDelegator = if (!blockEntityCache.asMap().containsKey(side)) {
+                val delegator = findBlockEntityDelegator(level, side)
+                if (delegator.blockEntity == null) return BlockEntityDelegator.NO_TILE
+                delegator
             } else {
-                entity = null
+                BlockEntityDelegator.NO_TILE
             }
-            val cached = blockEntityCache.get(side) { entity }
-            if (cached.isRemoved) blockEntityCache.invalidate(side)
-            return if (!cached.isRemoved) cached else getCachedBlockEntity(side)
+            val cached = blockEntityCache.get(side) { entityDelegator }
+            if (cached.blockEntity == null || cached.blockEntity.isRemoved) blockEntityCache.invalidate(side)
+            return if (cached.blockEntity != null && !cached.blockEntity.isRemoved) cached else getCachedBlockEntityDelegator(side)
         } catch (e: ExecutionException) {
             GTLib.LOGGER.error(e)
-            return null
+            return BlockEntityDelegator.NO_TILE
         }
     }
 
-    protected open fun findBlockEntity(side: Direction): BlockEntity? {
+    protected open fun findBlockEntityDelegator(level: Level, side: Direction): BlockEntityDelegator {
         var entity: BlockEntity?
-        entity = level!!.getBlockEntity(this.blockPos.relative(side))
-        if (entity is IBridgeBlockEntity && this !is IBridgeBlockEntity) {
+        var entitySide = side.opposite
+        entity = level.getBlockEntity(this.blockPos.relative(side))
+        if (entity is IBridgeBlockEntity && this !is IBridgeBlockEntity && this !is IExtendingBlockEntity) {
             entity = entity.getBridgedBlockEntity(side)
         }
-        return entity
+        if (entity is IExtendingBlockEntity && this !is IExtendingBlockEntity && this !is IBridgeBlockEntity){
+            val bePair = entity.getExtendedBlockEntity(side)
+            entity = bePair.second()
+            entitySide = bePair.first()
+        }
+        if (entity == null) return BlockEntityDelegator.NO_TILE
+        return BlockEntityDelegator(entity, entitySide)
     }
 
     open fun onBlockUpdate(neighbor: BlockPos) {
@@ -124,5 +136,11 @@ abstract class BlockEntityBase<T : BlockEntityBase<T>>(type: BlockEntityType<*>,
 
     interface BlockEntitySupplier<T : BlockEntity, U> {
         fun create(obj: U, pos: BlockPos, state: BlockState): T
+    }
+
+    data class BlockEntityDelegator(val blockEntity: BlockEntity?, val side: Direction){
+        companion object{
+            val NO_TILE = BlockEntityDelegator(null, Direction.NORTH)
+        }
     }
 }
