@@ -56,11 +56,11 @@ abstract class BlockEntityBase<T : BlockEntityBase<T>>(type: BlockEntityType<*>,
         var entitySide = side.opposite
         entity = level.getBlockEntity(this.blockPos.relative(side))
         if (entity is IBridgeBlockEntity && this !is IBridgeBlockEntity && this !is IExtendingBlockEntity) {
-            if (this !is BlockEntityCable<*> || entity.canBridgeTier(this.tier)) {
+            if (this !is BlockEntityCable<*> || entity.canBridgeTile(this.tier, this)) {
                 entity = entity.getBridgedBlockEntity(side)
             }
         }
-        if (this is BlockEntityCable<*> && entity is IExtendingBlockEntity && this !is IExtendingBlockEntity && this !is IBridgeBlockEntity && entity.canExtendTier(this.tier)){
+        if (this is BlockEntityCable<*> && entity is IExtendingBlockEntity && this !is IExtendingBlockEntity && this !is IBridgeBlockEntity && entity.canExtendTile(this.tier, this)){
             val bePair = entity.getExtendedBlockEntity(side)
             entity = bePair.second()
             entitySide = bePair.first()
