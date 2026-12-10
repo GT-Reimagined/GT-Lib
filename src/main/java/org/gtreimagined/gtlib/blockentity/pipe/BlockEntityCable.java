@@ -1,5 +1,6 @@
 package org.gtreimagined.gtlib.blockentity.pipe;
 
+import org.gtreimagined.gtlib.machine.Tier;
 import org.gtreimagined.gtlib.pipe.BlockCable;
 import org.gtreimagined.gtlib.pipe.types.Cable;
 import org.gtreimagined.gtlib.pipe.types.PipeType;
@@ -48,9 +49,13 @@ public class BlockEntityCable<T extends PipeType<T>> extends BlockEntityPipe<T> 
         return IEnergyHandler.class;
     }
 
+    public Tier getTier(){
+        return ((Cable<?>)getPipeType()).getTier();
+    }
+
     @Override
     public long getVoltage() {
-        return ((Cable<?>) getPipeType()).getTier().getVoltage();
+        return getTier().getVoltage();
     }
 
     @Override

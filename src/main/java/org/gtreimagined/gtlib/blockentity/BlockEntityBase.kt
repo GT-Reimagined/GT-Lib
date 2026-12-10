@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType
 import net.minecraft.world.level.block.state.BlockState
 import org.gtreimagined.gtlib.GTAPI
 import org.gtreimagined.gtlib.GTLib
+import org.gtreimagined.gtlib.blockentity.pipe.BlockEntityCable
 import org.gtreimagined.gtlib.capability.Dispatch
 import org.gtreimagined.gtlib.util.getOffsetFacing
 import org.gtreimagined.gtlib.util.markTileForNBTSync
@@ -55,13 +56,15 @@ abstract class BlockEntityBase<T : BlockEntityBase<T>>(type: BlockEntityType<*>,
         var entitySide = side.opposite
         entity = level.getBlockEntity(this.blockPos.relative(side))
         if (entity is IBridgeBlockEntity && this !is IBridgeBlockEntity && this !is IExtendingBlockEntity) {
-            entity = entity.getBridgedBlockEntity(side)
+            if (this !is BlockEntityCable<*> || entity.canBridgeTier(this.tier)) {
+                entity = entity.getBridgedBlockEntity(side)
+            }
         }
-        /*if (entity is IExtendingBlockEntity && this !is IExtendingBlockEntity && this !is IBridgeBlockEntity){
+        if (this is BlockEntityCable<*> && entity is IExtendingBlockEntity && this !is IExtendingBlockEntity && this !is IBridgeBlockEntity && entity.canExtendTier(this.tier)){
             val bePair = entity.getExtendedBlockEntity(side)
             entity = bePair.second()
             entitySide = bePair.first()
-        }*/
+        }
         if (entity == null) return BlockEntityDelegator.NO_TILE
         return BlockEntityDelegator(entity, entitySide)
     }
