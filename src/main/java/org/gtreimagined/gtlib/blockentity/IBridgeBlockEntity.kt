@@ -7,5 +7,5 @@ import org.gtreimagined.gtlib.machine.Tier
 interface IBridgeBlockEntity {
     fun getBridgedBlockEntity(side: Direction) : BlockEntity?
 
-    fun canBridgeTile(tier: Tier, blockEntity: BlockEntity): Boolean
+    fun canBridgeBlockEntity(tier: Tier, blockEntity: BlockEntity): Boolean
 }

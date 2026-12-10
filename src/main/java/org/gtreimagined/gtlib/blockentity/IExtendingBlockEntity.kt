@@ -8,5 +8,5 @@ import org.gtreimagined.gtlib.machine.Tier
 interface IExtendingBlockEntity {
     fun getExtendedBlockEntity(side: Direction): Pair<Direction, BlockEntity?>
 
-    fun canExtendTile(tier: Tier, blockEntity: BlockEntity): Boolean
+    fun canExtendBlockEntity(tier: Tier, blockEntity: BlockEntity): Boolean
 }
