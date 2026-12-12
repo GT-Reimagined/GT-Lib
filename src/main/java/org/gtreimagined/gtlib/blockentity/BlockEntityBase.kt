@@ -53,17 +53,12 @@ abstract class BlockEntityBase<T : BlockEntityBase<T>>(type: BlockEntityType<*>,
 
     protected open fun findBlockEntityDelegator(level: Level, side: Direction): BlockEntityDelegator {
         var entity: BlockEntity?
-        var entitySide = side.opposite
+        val entitySide = side.opposite
         entity = level.getBlockEntity(this.blockPos.relative(side))
         if (entity is IBridgeBlockEntity && this !is IBridgeBlockEntity && this !is IExtendingBlockEntity) {
             if (this !is BlockEntityCable<*> || entity.canBridgeBlockEntity(this.tier, this)) {
                 entity = entity.getBridgedBlockEntity(side)
             }
-        }
-        if (this is BlockEntityCable<*> && entity is IExtendingBlockEntity && this !is IExtendingBlockEntity && this !is IBridgeBlockEntity && entity.canExtendBlockEntity(this.tier, this)){
-            val bePair = entity.getExtendedBlockEntity(side)
-            entity = bePair.second()
-            entitySide = bePair.first()
         }
         if (entity == null) return BlockEntityDelegator.NO_TILE
         return BlockEntityDelegator(entity, entitySide)
