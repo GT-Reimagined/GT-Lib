@@ -29,6 +29,18 @@ mandatory=true
 versionRange="[1.20-1.2.0,)"
 ordering="AFTER"
 side="BOTH"
+[dependencies.gtlib.mc-publish]
+    curseforge="carbon-config"
+    modrinth="carbon-config"
+[[dependencies.gtlib]]
+modId="kotlinforforge"
+mandatory=true
+versionRange="${loader_version_range}"
+ordering="AFTER"
+side="BOTH"
+[dependencies.gtlib.mc-publish]
+    curseforge="kotlin-for-forge"
+    modrinth="kotlin-for-forge"
 [[dependencies.gtlib]]
 modId="jei"
 mandatory=false
