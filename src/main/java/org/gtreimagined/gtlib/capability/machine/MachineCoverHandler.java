@@ -120,7 +120,7 @@ public class MachineCoverHandler<T extends BlockEntityMachine<T>> extends CoverH
         if (getTileFacing() == side && !getTile().getMachineType().allowsOutputCoversOnFacing()) return false;
         if (!secondaryOutputCover.isEmpty() && getSecondaryOutputFacing() == side) return switchOutputs(entity, side);
         ICover copy = factory.get().get(this, outputCover.getTier(), side, factory);
-        copy.deserialize(outputCover.serialize());
+        copy.deserialize(outputCover.serialize(new CompoundTag(), false), false);
         outputCover = copy;
         entity.level().playSound(null, getTile().getBlockPos(), Ref.WRENCH, SoundSource.BLOCKS, 1.0f, 1.0f);
         sync();
@@ -143,7 +143,7 @@ public class MachineCoverHandler<T extends BlockEntityMachine<T>> extends CoverH
         if (getTileFacing() == side && !getTile().getMachineType().allowsOutputCoversOnFacing()) return false;
         if (!outputCover.isEmpty() && getOutputFacing() == side) return switchOutputs(entity, side);
         ICover copy = factory.get().get(this, secondaryOutputCover.getTier(), side, factory);
-        copy.deserialize(secondaryOutputCover.serialize());
+        copy.deserialize(secondaryOutputCover.serialize(new CompoundTag(), false), false);
         secondaryOutputCover = copy;
         entity.level().playSound(null, getTile().getBlockPos(), Ref.WRENCH, SoundSource.BLOCKS, 1.0f, 1.0f);
         sync();
@@ -163,10 +163,10 @@ public class MachineCoverHandler<T extends BlockEntityMachine<T>> extends CoverH
         Direction newOutputDir = getSecondaryOutputFacing();
         Direction newSecondaryOutputDir = getOutputFacing();
         ICover copy = secondaryFactory.get().get(this, outputCover.getTier(), newOutputDir, outputFactory);
-        copy.deserialize(outputCover.serialize());
+        copy.deserialize(outputCover.serialize(new CompoundTag(), false), false);
         outputCover = copy;
         ICover secondaryCopy = secondaryFactory.get().get(this, secondaryOutputCover.getTier(), newSecondaryOutputDir, secondaryFactory);
-        secondaryCopy.deserialize(secondaryOutputCover.serialize());
+        secondaryCopy.deserialize(secondaryOutputCover.serialize(new CompoundTag(), false), false);
         secondaryOutputCover = secondaryCopy;
         entity.level().playSound(null, getTile().getBlockPos(), Ref.WRENCH, SoundSource.BLOCKS, 1.0f, 1.0f);
         sync();

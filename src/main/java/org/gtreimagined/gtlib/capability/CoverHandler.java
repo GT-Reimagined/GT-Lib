@@ -297,7 +297,7 @@ public class CoverHandler<T extends BlockEntity> implements ICoverHandler<T> {
             return false;
         CoverFactory factory = oldStack.getFactory();
         ICover copy = factory.get().get(this, oldStack.getTier(), newSide, factory);
-        copy.deserialize(oldStack.serialize());
+        copy.deserialize(oldStack.serialize(new CompoundTag(), false), false);
         boolean ok = set(newSide, newStack, copy, true);
         if (ok) {
             sync();

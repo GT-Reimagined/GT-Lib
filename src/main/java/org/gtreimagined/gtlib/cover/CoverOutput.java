@@ -80,16 +80,16 @@ public class CoverOutput extends BaseCover {
     }
 
     @Override
-    public void deserialize(CompoundTag nbt) {
-        super.deserialize(nbt);
+    public void deserialize(CompoundTag nbt, boolean isStack) {
+        super.deserialize(nbt, isStack);
         this.ejectItems = nbt.getBoolean("ei");
         this.ejectFluids = nbt.getBoolean("ef");
         this.allowInput = nbt.getBoolean("ai");
     }
 
     @Override
-    public CompoundTag serialize() {
-        CompoundTag nbt = super.serialize();
+    public CompoundTag serialize(CompoundTag tag, boolean isStack) {
+        CompoundTag nbt = super.serialize(tag, isStack);
         nbt.putBoolean("ei", this.ejectItems);
         nbt.putBoolean("ef", this.ejectFluids);
         nbt.putBoolean("ai", allowInput);

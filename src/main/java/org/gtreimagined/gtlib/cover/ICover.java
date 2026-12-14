@@ -200,13 +200,9 @@ public interface ICover extends ITextureProvider, IDynamicModelProvider, IGuiHan
         return true;
     }
 
-    void deserialize(CompoundTag nbt);
+    void deserialize(CompoundTag nbt, boolean isStack);
 
-    CompoundTag serialize();
-
-    void deserializeStack(@Nullable CompoundTag nbt);
-
-    CompoundTag serializeStack(CompoundTag nbt);
+    CompoundTag serialize(CompoundTag tag, boolean isStack);
 
     ItemStack getItem();
 
@@ -232,7 +228,7 @@ public interface ICover extends ITextureProvider, IDynamicModelProvider, IGuiHan
     default ItemStack getDroppedStack() {
         ItemStack stack =  getItem();
         CompoundTag nbt = stack.getTag() == null ? new CompoundTag() : stack.getTag();
-        serializeStack(nbt);
+        serialize(nbt, true);
         if (!nbt.isEmpty()){
             stack.setTag(nbt);
         }
@@ -241,7 +237,9 @@ public interface ICover extends ITextureProvider, IDynamicModelProvider, IGuiHan
 
     default void addInfoFromStack(ItemStack stack){
         CompoundTag tag = stack.getTag();
-        deserializeStack(tag);
+        if (tag != null) {
+            deserialize(tag, true);
+        }
     }
 
     default boolean isEqual(ICover cover) {
@@ -385,23 +383,13 @@ public interface ICover extends ITextureProvider, IDynamicModelProvider, IGuiHan
         }
 
         @Override
-        public void deserialize(CompoundTag nbt) {
+        public void deserialize(CompoundTag nbt, boolean isStack) {
 
         }
 
         @Override
-        public CompoundTag serialize() {
-            return new CompoundTag();
-        }
-
-        @Override
-        public void deserializeStack(@Nullable CompoundTag nbt) {
-
-        }
-
-        @Override
-        public CompoundTag serializeStack(CompoundTag nbt) {
-            return nbt;
+        public CompoundTag serialize(CompoundTag tag, boolean isStack) {
+            return tag;
         }
 
         @Override

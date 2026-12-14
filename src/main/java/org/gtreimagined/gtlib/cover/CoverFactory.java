@@ -109,7 +109,7 @@ public class CoverFactory implements IGTObject {
         nbt.putString(dir.get3DDataValue() + "i", factory.getId());
         if (cover.getTier() != null)
             nbt.putString(dir.get3DDataValue() + "t", cover.getTier().getId());
-        CompoundTag inner = stackDrop ? cover.serializeStack(new CompoundTag()) : cover.serialize();
+        CompoundTag inner = cover.serialize(new CompoundTag(), stackDrop);
         if (!inner.isEmpty())
             nbt.put(dir.get3DDataValue() + "c", inner);
         return nbt;
@@ -132,11 +132,7 @@ public class CoverFactory implements IGTObject {
         ICover cover = factory.supplier.get(source, tier, dir, factory);
         cover.onCreate();
         if (nbt.contains(dir.get3DDataValue() + "c")) {
-            if (!stackDrop) {
-                cover.deserialize((CompoundTag) nbt.get(dir.get3DDataValue() + "c"));
-            } else {
-                cover.deserializeStack((CompoundTag) nbt.get(dir.get3DDataValue() + "c"));
-            }
+            cover.deserialize((CompoundTag) nbt.get(dir.get3DDataValue() + "c"), stackDrop);
         }
         return cover;
     }
@@ -158,7 +154,7 @@ public class CoverFactory implements IGTObject {
         ICover cover = factory.supplier.get(source, tier, rotated, factory);
         cover.onCreate();
         if (nbt.contains(dir.get3DDataValue() + "c"))
-            cover.deserializeStack((CompoundTag) nbt.get(dir.get3DDataValue() + "c"));
+            cover.deserialize((CompoundTag) nbt.get(dir.get3DDataValue() + "c"), true);
         return cover;
     }
 

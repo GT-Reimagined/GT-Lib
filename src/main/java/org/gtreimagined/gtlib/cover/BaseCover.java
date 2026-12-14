@@ -143,56 +143,6 @@ public abstract class BaseCover implements ICover {
     }
 
     @Override
-    public void deserializeStack(@Nullable CompoundTag tag) {
-        if (tag != null) {
-            if (tag.contains("coverInventories")) {
-                CompoundTag nbt = tag.getCompound("coverInventories");
-                if (inventories != null && getFactory().hasGui()) {
-                    this.inventories.forEach((f, i) -> {
-                        if (!nbt.contains(f.getId())) return;
-                        i.deserializeNBT(nbt.getCompound(f.getId()));
-                    });
-                    handler.getTile().setChanged();
-                }
-            }
-            if (tag.contains("coverTanks")){
-                CompoundTag nbt = tag.getCompound("coverTanks");
-                if (fluidTanks != null && getFactory().hasGui()) {
-                    this.fluidTanks.forEach((t, f) -> {
-                        if (!nbt.contains(t.name().toLowerCase(Locale.ROOT))) return;
-                        f.deserialize(nbt.getList(t.name().toLowerCase(Locale.ROOT), 10));
-                    });
-                    handler.getTile().setChanged();
-                }
-
-            }
-        }
-    }
-
-    @Override
-    public CompoundTag serializeStack(CompoundTag tag) {
-        if (inventories != null && getFactory().hasGui()){
-            CompoundTag nbt = new CompoundTag();
-            this.inventories.forEach((f, i) -> {
-                if (i.isEmpty()) return;
-                nbt.put(f.getId(), i.serializeNBT());
-            });
-            if (!nbt.isEmpty()) {
-                tag.put("coverInventories", nbt);
-            }
-        }
-        if (fluidTanks != null && getFactory().hasGui()){
-            CompoundTag nbt = new CompoundTag();
-            this.fluidTanks.forEach((t, f) -> {
-                if (f.isEmpty()) return;
-                nbt.put(t.name().toLowerCase(Locale.ROOT), f.serialize());
-            });
-            if (!nbt.isEmpty()) tag.put("coverTanks", nbt);
-        }
-        return tag;
-    }
-
-    @Override
     public void setTextures(BiConsumer<String, Texture> texer) {
         texer.accept("overlay", factory.getTextures().isEmpty() ? new Texture(factory.getDomain(), "block/cover/" + getRenderId()) : factory.getTextures().get(factory.getTextures().size() == 6 ? side.get3DDataValue() : 0));
     }
@@ -225,7 +175,7 @@ public abstract class BaseCover implements ICover {
     }
 
     @Override
-    public void deserialize(CompoundTag nbt) {
+    public void deserialize(CompoundTag nbt, boolean isStack) {
         if (getFactory().hasGui()){
             this.inventories.forEach((f, i) -> {
                 if (!nbt.contains(f.getId())) return;
@@ -268,8 +218,7 @@ public abstract class BaseCover implements ICover {
     }
 
     @Override
-    public CompoundTag serialize() {
-        CompoundTag tag = new CompoundTag();
+    public CompoundTag serialize(CompoundTag tag, boolean isStack) {
         if (inventories != null && getFactory().hasGui()){
             CompoundTag nbt = new CompoundTag();
             this.inventories.forEach((f, i) -> {
