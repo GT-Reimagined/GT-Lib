@@ -153,7 +153,7 @@ jobs:
 
       - name: Publish to Curseforge
         if: ${{ inputs.publish-cf }}
-        uses: Kir-Antipov/mc-publish@v3.3.0
+        uses: Kir-Antipov/mc-publish@v3.3.2
         with:
           curseforge-id: ${{ env.CURSEFORGE_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
@@ -166,12 +166,13 @@ jobs:
           version-type: ${{ inputs.release-type }}
           changelog-file: ${{ env.CHANGELOG_LOCATION }}
           loaders: forge
+          environment: client | server
           java: ${{ env.JAVA }}
           fail-mode: fail
 
       - name: Publish to Modrinth
         if: ${{ inputs.publish-mr }}
-        uses: Kir-Antipov/mc-publish@v3.3.0
+        uses: Kir-Antipov/mc-publish@v3.3.2
         with:
           modrinth-id: ${{ env.MODRINTH_ID }}
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
@@ -184,5 +185,6 @@ jobs:
           version-type: ${{ inputs.release-type }}
           changelog-file: ${{ env.CHANGELOG_LOCATION }}
           loaders: forge
+          environment: client | server
           java: ${{ env.JAVA }}
           fail-mode: warn
