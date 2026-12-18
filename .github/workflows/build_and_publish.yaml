@@ -118,7 +118,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v3
 
       - name: Build Project
-        run: ./gradlew build
+        run: ./gradlew :build
       - name: Build Changelog
         id: github_release
         uses: mikepenz/release-changelog-builder-action@v6
