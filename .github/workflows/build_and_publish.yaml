@@ -129,9 +129,17 @@ jobs:
           outputFile: ${{ env.CHANGELOG_LOCATION }}
           configurationJson: |
             {
-              "template": "#{{CHANGELOG}}\n\n<details>\n<summary>Uncategorized</summary>\n\n#{{UNCATEGORIZED}}\n</details>\nFull Changelog: #{{RELEASE_DIFF}}",
-              "empty_template": "Full Changelog: #{{RELEASE_DIFF}}"
+              "template": "#{{CHANGELOG}}\n## New Contributors\n#{{NEW_CONTRIBUTORS}}\n\nFull Changelog: #{{RELEASE_DIFF}}",
+              "empty_template": "Full Changelog: #{{RELEASE_DIFF}}",
+              "categories": [
+                {
+                  "title": "## What's Changed",
+                  "labels": []
+                }
+              ]
             }
+      - name: Insert Manual Changelog entries into generated changelog
+        run: ./insert-extra-changelog-text.sh
       - name: Publish to GitHub
         if: env.publish-gh == 'true'
         uses: softprops/action-gh-release@v2
